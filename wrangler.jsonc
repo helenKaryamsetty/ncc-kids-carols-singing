@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ncc-kids-singing-carols",
-  "compatibility_date": "2026-12-11",
+  "compatibility_date": "2026-12-10",
   "main": "./worker.mjs",
   "assets": {
     "directory": "./dist/ncc-kids-singing-carols/browser",
