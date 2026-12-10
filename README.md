@@ -1,27 +1,32 @@
-# NccKidsSingingCarols
+# NCC Kids Christmas Carol registration
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+An Angular registration form for the New City Church Kids Christmas Carol Singing Competition. Registrations are written to a Google Sheet using a Google Apps Script web app.
 
-## Development server
+## Set up Google Sheets
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+1. Create a Google Sheet for the registrations. Copy its spreadsheet ID from the URL: `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit`.
+2. In that sheet, open **Extensions > Apps Script**. Replace the contents of `Code.gs` with the contents of [google-apps-script.js](google-apps-script.js), and replace `PASTE_YOUR_SPREADSHEET_ID_HERE` with your spreadsheet ID. Save the project.
+3. Select **Deploy > New deployment**, choose **Web app**, set **Execute as** to **Me**, and set **Who has access** to **Anyone** so parents can register without signing in. Deploy and authorize access to the sheet when prompted.
+4. Set the deployed web app URL ending in `/exec` as the `GOOGLE_SCRIPT_URL` environment variable for the Node/Express SSR server or Cloudflare Pages. The default URL in [server.ts](server.ts) can be replaced there if needed.
+5. Submit a test registration and check the `Registrations` tab in the sheet. The script creates the tab and headers if needed. The registration form stays on this site and shows a confirmation only after the server receives a successful save response; otherwise it displays an error. When editing the script later, deploy a new version of the web app.
 
-## Code scaffolding
+The public web app URL allows anyone who has it to submit entries; it does not prevent spam. Keep the spreadsheet private and share it only with organizers who need access to children's and parents' details. Do not share the sheet publicly. Decide how long to retain registrations and remove them when no longer needed.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Parent phone numbers must contain exactly 10 digits, without a country code. If updating an existing deployment, copy the changed script into Apps Script while retaining your spreadsheet ID, then deploy a new version of the existing web app.
 
-## Build
+## Run locally
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Run `npm install` if dependencies are not already installed, then `npm start` and open `http://localhost:4200/`. The Angular development server proxies registration requests to the Apps Script URL in [proxy.conf.json](proxy.conf.json); restart it after changing the proxy configuration. To test the production SSR endpoint locally, build and run `npm run build` and `npm run serve:ssr:ncc-kids-singing-carols`, then open `http://localhost:4000/`.
 
-## Running unit tests
+Run `npm run build` for a production build and `npm test` for the unit tests.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Deploy to Cloudflare Pages
 
-## Running end-to-end tests
+This project builds a prerendered static Angular site for Pages. The Pages Function in [functions/api/registrations.js](functions/api/registrations.js) handles form submissions and forwards them to Google Apps Script.
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+1. In Cloudflare, create a **Pages** project and connect this repository.
+2. Set the build command to `npm run build` and the build output directory to `dist/ncc-kids-singing-carols/browser`. These values are also recorded in [wrangler.jsonc](wrangler.jsonc).
+3. In the Pages project’s **Settings > Variables and Secrets**, add `GOOGLE_SCRIPT_URL` with the deployed Apps Script `/exec` URL for both production and preview environments.
+4. Deploy the project. Verify the registration flow with a test submission and confirm it appears in the Google Sheet.
 
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+For a manual deployment, run `npm run build` followed by `npx wrangler pages deploy dist/ncc-kids-singing-carols/browser` from the repository root. Create the Pages project in Cloudflare first and configure `GOOGLE_SCRIPT_URL` in its settings.

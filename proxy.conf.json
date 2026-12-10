@@ -1,0 +1,11 @@
+{
+  "/api/registrations": {
+    "target": "https://script.google.com",
+    "secure": true,
+    "changeOrigin": true,
+    "followRedirects": true,
+    "pathRewrite": {
+      "^/api/registrations$": "/macros/s/AKfycbwT0eAScMi5pAeDbHAxGC4zX_fQzvf7Ivffscmd37BPF7sycZm0tnhm9lWK990wJK1vTw/exec"
+    }
+  }
+}
