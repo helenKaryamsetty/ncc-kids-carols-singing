@@ -1,3 +1,22 @@
+export default {
+  async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+
+    if (path === '/api/registrations') {
+      if (request.method !== 'POST') {
+        return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+      }
+      return onRequestPost({ request, env });
+    }
+
+    if (path.startsWith('/api/')) {
+      return new Response('Not found', { status: 404 });
+    }
+
+    return env.ASSETS.fetch(request);
+  }
+};
+
 function jsonResponse(body, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -5,7 +24,7 @@ function jsonResponse(body, status = 200) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+async function onRequestPost({ request, env }) {
   const form = new URLSearchParams(await request.text());
   const childName = requiredText(form.get('childName'));
   const childClass = requiredText(form.get('childClass'));
@@ -17,7 +36,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!env.GOOGLE_SCRIPT_URL) {
-    console.error('GOOGLE_SCRIPT_URL is not configured for this Cloudflare Pages environment.');
+    console.error('GOOGLE_SCRIPT_URL is not configured for this Cloudflare Worker.');
     return jsonResponse({ success: false }, 500);
   }
 
